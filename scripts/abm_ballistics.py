@@ -64,6 +64,36 @@ def pac3_mse_cost_comparison(
     }
 
 
+def combined_echelon_pk(single_layer_pk: float, echelons: int = 2) -> float:
+    if not 0.0 < single_layer_pk <= 1.0:
+        raise ValueError("single_layer_pk must be in (0.0, 1.0]")
+    return 1.0 - ((1.0 - single_layer_pk) ** echelons)
+
+
+def expected_intercept_cost_usd(
+    pk_min: float = 0.85,
+    pk_max: float = 0.92,
+    kit_cost_min: int = 250000,
+    kit_cost_max: int = 380000,
+    pac3_cost_min: int = 4000000,
+    pac3_cost_max: int = 5200000,
+    pac3_pk: float = 0.90,
+) -> dict:
+    if not (0.0 < pk_min <= pk_max <= 1.0) or not (0.0 < pac3_pk <= 1.0):
+        raise ValueError("Probabilities must be within (0.0, 1.0] and pk_min <= pk_max")
+    exp_kit_min = kit_cost_min / pk_max
+    exp_kit_max = kit_cost_max / pk_min
+    exp_pac3_min = pac3_cost_min / pac3_pk
+    exp_pac3_max = pac3_cost_max / pac3_pk
+    return {
+        "pk_range": (pk_min, pk_max),
+        "expected_kit_cost_range_usd": (round(exp_kit_min, 2), round(exp_kit_max, 2)),
+        "expected_pac3_cost_range_usd": (round(exp_pac3_min, 2), round(exp_pac3_max, 2)),
+        "conservative_expected_ratio": round(exp_pac3_min / exp_kit_max, 2),
+        "optimistic_expected_ratio": round(exp_pac3_max / exp_kit_min, 2),
+    }
+
+
 def load_scenarios(config_path: str = "configs/abm_scenarios.json") -> dict:
     p = Path(config_path)
     with p.open("r", encoding="utf-8") as fh:
@@ -113,6 +143,13 @@ if __name__ == "__main__":
         f"{cmp_pac3['conservative_pac3_to_kit_ratio']}x (conservative) .. "
         f"{cmp_pac3['optimistic_pac3_to_kit_ratio']}x (optimistic), "
         f"mid {cmp_pac3['mid_pac3_to_kit_ratio']}x"
+    )
+    pk_eval = expected_intercept_cost_usd(pk_min=0.85, pk_max=0.92, pac3_pk=0.90)
+    print(
+        f"Expected cost per kill (P_k={pk_eval['pk_range'][0]:.2f}..{pk_eval['pk_range'][1]:.2f}): "
+        f"${pk_eval['expected_kit_cost_range_usd'][0]:,.0f} - ${pk_eval['expected_kit_cost_range_usd'][1]:,.0f} "
+        f"(vs PAC-3 MSE @ P_k=0.90: ${pk_eval['expected_pac3_cost_range_usd'][0]:,.0f} - "
+        f"${pk_eval['expected_pac3_cost_range_usd'][1]:,.0f}, ratio {pk_eval['conservative_expected_ratio']}x..{pk_eval['optimistic_expected_ratio']}x)"
     )
     print("\n--- Scenarios from configs/abm_scenarios.json ---")
     for row in evaluate_scenarios():
