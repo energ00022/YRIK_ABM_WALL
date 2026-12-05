@@ -42,6 +42,26 @@ def rotation_complex_cost_usd(
     }
 
 
+def pac3_mse_cost_comparison(
+    kit_cost_min: int = 250000,
+    kit_cost_max: int = 380000,
+    pac3_cost_min: int = 4000000,
+    pac3_cost_max: int = 5200000,
+) -> dict:
+    conservative_ratio = pac3_cost_min / kit_cost_max
+    optimistic_ratio = pac3_cost_max / kit_cost_min
+    mid_kit = (kit_cost_min + kit_cost_max) / 2
+    mid_pac3 = (pac3_cost_min + pac3_cost_max) / 2
+    mid_ratio = mid_pac3 / mid_kit
+    return {
+        "conservative_pac3_to_kit_ratio": round(conservative_ratio, 2),
+        "optimistic_pac3_to_kit_ratio": round(optimistic_ratio, 2),
+        "mid_pac3_to_kit_ratio": round(mid_ratio, 2),
+        "conservative_savings_min_usd": pac3_cost_min - kit_cost_max,
+        "optimistic_savings_max_usd": pac3_cost_max - kit_cost_min,
+    }
+
+
 if __name__ == "__main__":
     print(f"Corridor area (R=20 m): {corridor_area_m2():.1f} m^2")
     print(f"Layer delay (90 m @ 1800 m/s): {inter_echelon_delay_ms():.2f} ms")
@@ -52,3 +72,14 @@ if __name__ == "__main__":
     costs = rotation_complex_cost_usd()
     print("300 drones series cost: ${0:,} - ${1:,}".format(*costs["drones_only_range_usd"]))
     print("Full 300-drone rotation complex: ${0:,} - ${1:,}".format(*costs["full_rotation_300_range_usd"]))
+    cmp_pac3 = pac3_mse_cost_comparison()
+    print(
+        "PAC-3 MSE ($4.0M-$5.2M) vs 1 kit ($250k-$380k) ratio: "
+        f"{cmp_pac3['conservative_pac3_to_kit_ratio']}x (conservative) .. "
+        f"{cmp_pac3['optimistic_pac3_to_kit_ratio']}x (optimistic), "
+        f"mid {cmp_pac3['mid_pac3_to_kit_ratio']}x"
+    )
+    print(
+        "Cost delta (PAC-3 MSE minus 1 kit): "
+        f"${cmp_pac3['conservative_savings_min_usd']:,} - ${cmp_pac3['optimistic_savings_max_usd']:,}"
+    )
