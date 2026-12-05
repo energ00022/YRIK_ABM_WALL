@@ -1,0 +1,53 @@
+﻿{
+  "project": "YRIK_ABM_WALL",
+  "baseline_reference": {
+    "corridor_radius_m": 20.0,
+    "corridor_area_m2_approx": 1256.6,
+    "target_altitude_range_m": [1800, 2500],
+    "target_speed_nominal_mps": 1800.0,
+    "element_mass_g_range": [15, 25],
+    "element_speed_mps_range": [2000, 2400],
+    "fuze_max_delay_ms": 0.05,
+    "navigation_mode": "GNSS-denied (UWB + IMU + barometer)",
+    "salvo_drones_range": [90, 100],
+    "rotation_drones_total": 300
+  },
+  "scenarios": [
+    {
+      "id": "cold_steep_80m",
+      "name": "Cold weather (-30 C), steep dive (85 deg), tight layer spacing (80 m)",
+      "ambient_temp_c": -30.0,
+      "dive_angle_deg": 85.0,
+      "layer_spacing_m": 80.0,
+      "target_speed_mps": 1800.0,
+      "element_mass_g": 20.0,
+      "element_speed_mps": 2200.0,
+      "salvo_drones": 92,
+      "thermal_and_power_notes": "Battery pre-heating required; barometer/IMU thermal calibration at -30 C; GNSS-denied active"
+    },
+    {
+      "id": "nominal_mid_90m",
+      "name": "Nominal ambient (0 C), mid-steep dive (75 deg), nominal layer spacing (90 m)",
+      "ambient_temp_c": 0.0,
+      "dive_angle_deg": 75.0,
+      "layer_spacing_m": 90.0,
+      "target_speed_mps": 1800.0,
+      "element_mass_g": 20.0,
+      "element_speed_mps": 2200.0,
+      "salvo_drones": 95,
+      "thermal_and_power_notes": "Baseline nominal operating point (50.0 ms inter-layer crossing @ 1800 m/s; ~4000 m/s closing speed)"
+    },
+    {
+      "id": "hot_shallow_100m",
+      "name": "Warm weather (+30 C), lower terminal dive (65 deg), wide layer spacing (100 m)",
+      "ambient_temp_c": 30.0,
+      "dive_angle_deg": 65.0,
+      "layer_spacing_m": 100.0,
+      "target_speed_mps": 1800.0,
+      "element_mass_g": 20.0,
+      "element_speed_mps": 2200.0,
+      "salvo_drones": 100,
+      "thermal_and_power_notes": "Elevated thermal margin on motors/ESC/avionics at +30 C; wider 100 m echelon separation"
+    }
+  ]
+}
