@@ -1,16 +1,22 @@
 ﻿# YRIK_ABM_WALL
 
-Адаптация контура **YRIK_SWARM_WALL** под противодействие баллистическим целям на терминальном участке (высота 1800–2500 м, расчётная скорость цели 1800 м/с, угол пикирования 65°–85°).
+Terminal-phase ballistic missile interception barrier concept adapted from YRIK_SWARM_WALL for high-speed diving targets (~1800 m/s nominal, 65-85 deg dive, H = 1800-2500 m, R = 20 m corridor, 2 staggered layers with 80-100 m spacing, 90-100 drones per salvo, 300 drones in rotation, -30 C to +30 C, GNSS-denied).
 
-## Ключевые параметры модели
-- **Внешнее целеуказание:** радар уровня AN/MPQ-65 через шлюз RadarBridge (CEP ~10–15 м на рубеже 2–5 км), коридор перехвата радиусом R = 20 м (площадь около 1256 м²).
-- **Геометрия барьера:** 2 горизонтальных шаховых эшелона с интервалом 80–100 м по высоте (около 50 мс между слоями при скорости цели 1800 м/с) вместо наклонной стены 41.0°.
-- **Поражающий элемент:** направленные вверх ударные ядра (EFP) или тяжёлые вольфрамовые элементы (15–25 г, 2000–2400 м/с; относительная скорость встречи около 4000 м/с, энергия элемента 20 г около 160 кДж).
-- **Состав залпа и ротации:** 90–100 дронов в залпе (два шаховых слоя); для непрерывного дежурства — 3 комплекта по 100 бортов (300 бортов) в температурном диапазоне от -30°C до +30°C.
-- **Взрыватель и связь:** бортовой датчик 77–79 ГГц или лазерный с задержкой менее 0.05 мс на дистанции 10–12 м; mesh-сеть (max_hops не более 4, джиттер не более 20 мс) используется для координации, телеметрии и статуса готовности.
+## Project Structure
 
-## Ориентировочная оценка стоимости (2026)
-- **НДДКР и испытания:** $650,000 – $1,200,000
-- **Один перехватчик (серия):** $2,200 – $3,400 / борт
-- **Один комплект на 100 бортов + КП/синхронизация/шлюзы/зарядка:** $250,000 – $380,000
-- **Полный ротационный комплекс (300 бортов):** $700,000 – $1,050,000
+* README.md - overview, repository layout, scenario usage, and script execution.
+* docs/architecture.md - architecture notes and comparison between YRIK_SWARM_WALL and YRIK_ABM_WALL.
+* configs/abm_wall_baseline.json - baseline architectural and cost parameters.
+* configs/abm_scenarios.json - scenarios across dive angles (65-85 deg), layer spacing (80-100 m), and ambient temperatures (-30 C to +30 C).
+* scripts/abm_ballistics.py - calculations for corridor area, inter-echelon timing, closing speed, kinetic energy, salvo size, 300-drone complex cost, PAC-3 MSE cost comparison, and scenario evaluation.
+
+## Scenarios
+
+configs/abm_scenarios.json defines operating points combining cold/nominal/warm temperatures (-30 C, 0 C, +30 C), dive angles (85 deg, 75 deg, 65 deg), and layer spacing (80 m, 90 m, 100 m) under GNSS-denied navigation (UWB + IMU + barometer).
+
+## Running scripts/abm_ballistics.py
+
+```powershell
+Set-Location -Path "C:\Projects\YRIK_ABM_WALL"
+python .\scripts\abm_ballistics.py
+```
