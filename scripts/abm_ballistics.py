@@ -1,4 +1,6 @@
+import json
 import math
+from pathlib import Path
 
 
 def corridor_area_m2(radius_m: float = 20.0) -> float:
@@ -62,6 +64,39 @@ def pac3_mse_cost_comparison(
     }
 
 
+def load_scenarios(config_path: str = "configs/abm_scenarios.json") -> dict:
+    p = Path(config_path)
+    with p.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def evaluate_scenarios(config_path: str = "configs/abm_scenarios.json") -> list:
+    data = load_scenarios(config_path)
+    base = data.get("baseline_reference", {})
+    radius_m = float(base.get("corridor_radius_m", 20.0))
+    results = []
+    for sc in data.get("scenarios", []):
+        v_target = float(sc.get("target_speed_mps", 1800.0))
+        v_elem = float(sc.get("element_speed_mps", 2200.0))
+        spacing_m = float(sc.get("layer_spacing_m", 90.0))
+        mass_g = float(sc.get("element_mass_g", 20.0))
+        v_rel = closing_speed_mps(v_target, v_elem)
+        delay_ms = inter_echelon_delay_ms(spacing_m, v_target)
+        energy_kj = kinetic_energy_kj(mass_g, v_rel)
+        results.append({
+            "id": sc.get("id", "unknown"),
+            "temp_c": sc.get("ambient_temp_c"),
+            "dive_deg": sc.get("dive_angle_deg"),
+            "spacing_m": spacing_m,
+            "salvo_drones": sc.get("salvo_drones"),
+            "delay_ms": round(delay_ms, 2),
+            "closing_mps": round(v_rel, 1),
+            "energy_kj": round(energy_kj, 1),
+            "corridor_m2": round(corridor_area_m2(radius_m), 1),
+        })
+    return results
+
+
 if __name__ == "__main__":
     print(f"Corridor area (R=20 m): {corridor_area_m2():.1f} m^2")
     print(f"Layer delay (90 m @ 1800 m/s): {inter_echelon_delay_ms():.2f} ms")
@@ -79,7 +114,10 @@ if __name__ == "__main__":
         f"{cmp_pac3['optimistic_pac3_to_kit_ratio']}x (optimistic), "
         f"mid {cmp_pac3['mid_pac3_to_kit_ratio']}x"
     )
-    print(
-        "Cost delta (PAC-3 MSE minus 1 kit): "
-        f"${cmp_pac3['conservative_savings_min_usd']:,} - ${cmp_pac3['optimistic_savings_max_usd']:,}"
-    )
+    print("\n--- Scenarios from configs/abm_scenarios.json ---")
+    for row in evaluate_scenarios():
+        print(
+            f"[{row['id']}] temp={row['temp_c']} C, dive={row['dive_deg']} deg, "
+            f"spacing={row['spacing_m']} m -> delay={row['delay_ms']} ms, "
+            f"v_rel={row['closing_mps']} m/s, E={row['energy_kj']} kJ, salvo={row['salvo_drones']}"
+        )
