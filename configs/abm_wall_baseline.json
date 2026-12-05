@@ -1,0 +1,34 @@
+﻿{
+  "target": {
+    "altitude_m_min": 1800,
+    "altitude_m_max": 2500,
+    "speed_mps_nominal": 1800,
+    "dive_angle_deg_min": 65,
+    "dive_angle_deg_max": 85,
+    "warhead_steel_equiv_mm_min": 15,
+    "warhead_steel_equiv_mm_max": 30,
+    "vulnerable_area_m2": 0.45
+  },
+  "barrier": {
+    "corridor_radius_m": 20,
+    "corridor_area_m2_approx": 1256,
+    "echelons_count": 2,
+    "echelon_spacing_m_min": 80,
+    "echelon_spacing_m_max": 100,
+    "drones_per_salvo_min": 90,
+    "drones_per_salvo_max": 100,
+    "total_rotation_drones": 300
+  },
+  "fuze_and_mesh": {
+    "sensor_band": "77-79 GHz or laser",
+    "fuze_delay_ms_max": 0.05,
+    "trigger_range_m_min": 10,
+    "trigger_range_m_max": 12,
+    "mesh_max_hops": 4,
+    "mesh_jitter_ms_max": 20
+  },
+  "environment": {
+    "temp_c_min": -30,
+    "temp_c_max": 30
+  }
+}
